@@ -1,10 +1,11 @@
 // Service worker: keeps the app itself available offline.
 // Raise VERSION on every release (it must match APP in store.js) so phones pick up the new files.
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 const PREFIX = 'headache-log-';
 const CACHE = PREFIX + VERSION;
-const SHELL = ['./', 'index.html', 'styles.css', 'model.js', 'store.js', 'app.js', 'manifest.webmanifest',
-  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const SHELL = ['./', 'index.html', 'styles.css', 'room.js', 'model.js', 'store.js', 'app.js', 'manifest.webmanifest',
+  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  'one/', 'one/index.html', 'one/one.js', 'one/manifest.webmanifest', 'one/icon-180.png', 'one/icon-192.png', 'one/icon-512.png'];
 const fill = () => caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))));
 
 self.addEventListener('install', e => { e.waitUntil(fill().then(() => self.skipWaiting())); });

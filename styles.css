@@ -16,6 +16,7 @@ h3, .cap { font-size: 13px; font-weight: 600; color: var(--muted); }
 .muted { color: var(--muted); } .small { font-size: 14px; } .num { font-variant-numeric: tabular-nums; }
 :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
 [hidden] { display: none !important; }
+.switching body { visibility: hidden; }
 
 .main { padding: calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(92px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); max-width: 980px; margin: 0 auto; }
 .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
@@ -58,6 +59,7 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; 
 .ing { display: grid; grid-template-columns: 1fr 110px; gap: 8px; align-items: center; font-size: 15px; }
 
 .tabs { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--card); border-top: 1px solid var(--line); padding: 4px env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.tabs.one { grid-template-columns: repeat(4, 1fr); }
 .tabs button { border: 0; background: none; min-height: 52px; font-size: 14px; font-weight: 600; color: var(--muted); }
 .tabs button[aria-current="page"] { color: var(--ink); box-shadow: inset 0 2px 0 var(--lime); }
 

@@ -454,7 +454,7 @@
   async function exportSheet() {
     if (!Store.loaded) return;
     let f; try { f = await Store.exportFile(); } catch (e) { toast('Couldn’t make the export: ' + e.message); return; }
-    const msg = h('p', { class: 'small muted', role: 'status', text: f.count + ' entries, everything so far. Save it to the Headache Log folder in iCloud Drive.' });
+    const msg = h('p', { class: 'small muted', role: 'status', text: f.count + ' entries, everything so far. Save it to the Training Log folder in iCloud Drive.' });
     const file = new File([f.text], f.name, { type: 'text/plain' });
     const mark = () => { Store.setMeta('lastExport', Date.now()); };
     const go = once(async () => {
@@ -511,10 +511,17 @@
   }
 
   // ---------- frame ----------
+  const one = !!(window.Room && window.Room.one);         // inside the icon shared with Training (room.js)
+  async function toTraining() {
+    for (let i = 0; i < 20 && Store.pending; i++) await new Promise(r => setTimeout(r, 100));   // let a save in progress finish
+    if (Store.pending) { toast('Not switched: an entry isn’t saved yet. Try again, or export first'); return; }
+    toast('Opening Training…');
+    if (!await window.Room.training()) toast('Open Training once with a connection first');
+  }
   function render() {
     d = M.derive(Store.events);
     if (!Store.loaded) {
-      if (ready) root.replaceChildren(h('main', { class: 'main' }, h('div', { class: 'banner', role: 'alert' }, h('h2', { text: 'Your entries can’t be read right now' }), h('p', { class: 'small', text: 'They’re most likely still there. Trying again every few seconds. If this stays, close the app fully and reopen it.' }), btn('Try again', '', () => Store.load()))));
+      if (ready) root.replaceChildren(h('main', { class: 'main' }, h('div', { class: 'banner', role: 'alert' }, h('h2', { text: 'Your entries can’t be read right now' }), h('p', { class: 'small', text: 'They’re most likely still there. Trying again every few seconds. If this stays, close the app fully and reopen it.' }), btn('Try again', '', () => Store.load()), one ? btn('Training ›', '', toTraining) : null)));
       return;
     }
     const y = window.scrollY, last = Store.meta.lastExport, old = Store.events.length > 20 && (!last || now() - last > 8 * DAY);
@@ -523,12 +530,13 @@
     const welcome = ui.tab === 'log' && !d.products.size ? h('div', { class: 'card' }, h('h2', { text: 'Set up your medicines' }), h('p', { class: 'small muted', text: 'One time only, so each one gets its own button.' }), btn('Load my medicines', 'go', setupSheet), btn('Restore from an old phone', '', restoreSheet)) : null;
     const nag = old && ui.tab === 'log' ? h('p', { class: 'note', text: last ? 'Last export was ' + span(now() - last) + ' ago. Export from Settings so your PC has a copy.' : 'Nothing exported yet. Export from Settings so your PC has a copy.' }) : null;
     root.replaceChildren(h('main', { class: 'main' }, h('header', { class: 'head' }, h('h1', { text: title, tabindex: '-1' }), h('span', { class: 'small muted', text: new Date().toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' }) })), bad, h('div', { class: 'stack' }, nag, welcome, ui.tab === 'log' ? home() : ui.tab === 'history' ? history() : settings())),
-      h('nav', { class: 'tabs', 'aria-label': 'Sections' }, [['log', 'Log'], ['history', 'History'], ['settings', 'Settings']].map(([k, t]) => h('button', { type: 'button', text: t, 'aria-current': ui.tab === k ? 'page' : null, onclick: () => { ui.tab = k; render(); window.scrollTo(0, 0); } }))));
+      h('nav', { class: one ? 'tabs one' : 'tabs', 'aria-label': 'Sections' }, [['log', 'Log'], ['history', 'History'], ['settings', 'Settings']].map(([k, t]) => h('button', { type: 'button', text: t, 'aria-current': ui.tab === k ? 'page' : null, onclick: () => { ui.tab = k; render(); window.scrollTo(0, 0); } })),
+        one ? h('button', { type: 'button', text: 'Training ›', onclick: toTraining }) : null));
     window.scrollTo(0, y);
   }
 
   Store.subscribe(render);
-  const slow = setTimeout(() => { if (!Store.loaded) root.replaceChildren(h('main', { class: 'main' }, h('p', { class: 'muted', text: 'Opening…' }))); }, 800);
+  const slow = setTimeout(() => { if (!Store.loaded) root.replaceChildren(h('main', { class: 'main' }, h('p', { class: 'muted', text: 'Opening…' }), one ? btn('Training ›', '', toTraining) : null)); }, 800);
   (async function start() {
     const ok = await Store.load(); clearTimeout(slow); ready = true; render();
     if (!ok) { setTimeout(start, 3000); return; }

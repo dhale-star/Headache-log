@@ -152,7 +152,7 @@ with sync_playwright() as pw:
     if (SITE / 'training-tracker').exists():
         a.evaluate("()=>{localStorage.setItem('gro.queue','[1]');localStorage.setItem('trk_v8_w3','{\"x\":1}')}"); g = c.new_page(); g.goto(B + 'groceries/'); g.wait_for_timeout(1200); ok(len(a.evaluate('async()=>caches.keys()')) == 2, 'groceries copy left alone')
         g.goto(B + 'training-tracker/'); g.wait_for_timeout(1500); gone = a.evaluate('async()=>caches.keys()'); print('after the training tracker opened:', gone); a.reload(); a.wait_for_timeout(1500); ok('headache-log-' + VER in a.evaluate('async()=>caches.keys()'), 'offline copy is put back')
-        a.evaluate('async()=>{await Store.erase()}'); ok(a.evaluate("()=>[localStorage.getItem('gro.queue'),localStorage.getItem('trk_v8_w3')]") == ['[1]', '{"x":1}'], 'erasing leaves other apps alone'); ok('trk-webapp-1.0' in a.evaluate('async()=>caches.keys()'), 'tracker copy left alone')
+        a.evaluate('async()=>{await Store.erase()}'); ok(a.evaluate("()=>[localStorage.getItem('gro.queue'),localStorage.getItem('trk_v8_w3')]") == ['[1]', '{"x":1}'], 'erasing leaves other apps alone'); ok(any(k.startswith('trk-webapp-') for k in a.evaluate('async()=>caches.keys()')), 'tracker copy left alone')
         meds(a) if a.locator('text=Set up your medicines').count() else None
     c.set_offline(True); srv.shutdown(); srv.server_close(); a.reload(); a.wait_for_selector('.main'); tap(a, 'Something’s starting'); a.reload(); a.wait_for_selector('.main'); ok(st(a)['eps'][0]['open'], 'works offline'); br.close()
 print('all good,', n_ok, 'checks')

@@ -9,8 +9,9 @@ This repository holds only the app. Entries and the medicine list stay on the ph
 | `store.js` | Saves entries on the phone; export and restore |
 | `model.js` | Turns entries into headaches, doses and days |
 | `sw.js` | Keeps the app available offline |
+| `room.js`, `one/` | One home-screen icon shared with the training tracker (`../training-tracker/`) |
 | `FORMAT.md` | How the data is stored |
-| `tests/` | `python tests/test_app.py` runs the whole app in a browser (needs playwright) |
+| `tests/` | `python tests/test_app.py` runs the whole app in a browser (needs playwright); `test_room.py` tests the shared icon |
 
 ## Updating
 1. Raise the version in **both** `store.js` (`APP`) and `sw.js` (`VERSION`), and add to `CHANGELOG.md`.

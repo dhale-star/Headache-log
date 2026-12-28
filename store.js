@@ -2,7 +2,7 @@
 // Store: keeps every entry in this app's own database on the phone. Entries are only ever added; a fix is a new entry.
 // This address is shared with the owner's other apps, so nothing here touches any database but 'headache-log'.
 const Store = (() => {
-  const APP = '1.0.1', V = 1, DB = 'headache-log', FORMAT = 'headache-log';
+  const APP = '1.1.0', V = 1, DB = 'headache-log', FORMAT = 'headache-log';
   const M = HLModel, listeners = new Set();
   let db = null, events = [], ids = new Set(), unsaved = [], lastMs = 0, logId = '', meta = {}, openError = '', failed = false, loaded = false, retrying = null;
 
@@ -124,6 +124,6 @@ const Store = (() => {
 
   setInterval(() => { if (failed && unsaved.length) retry(); }, 10000);
   return { APP, load, refresh, make, add, retry, setMeta, exportFile, readExport, restore, erase,
-    get events() { return events; }, get unsaved() { return failed ? unsaved.length : 0; }, get error() { return openError; }, get loaded() { return loaded; }, get meta() { return meta; }, get logId() { return logId; },
+    get events() { return events; }, get unsaved() { return failed ? unsaved.length : 0; }, get pending() { return unsaved.length; }, get error() { return openError; }, get loaded() { return loaded; }, get meta() { return meta; }, get logId() { return logId; },
     subscribe(f) { listeners.add(f); return () => listeners.delete(f); } };
 })();

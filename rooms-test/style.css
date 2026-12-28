@@ -1,0 +1,7 @@
+:root { color-scheme: dark; } * { box-sizing: border-box; }
+body { margin: 0; background: #11131A; color: #D5D8E4; font: 17px/1.45 -apple-system, system-ui, sans-serif; }
+main { max-width: 520px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom)); }
+h1 { font-size: 24px; margin: 0 0 6px; } p { margin: 8px 0; } .muted { color: #9CA1B5; font-size: 15px; }
+.row { display: flex; gap: 8px; margin: 14px 0; } button, a.go { flex: 1; display: block; min-height: 52px; border: 1px solid #454B66; border-radius: 12px; background: #222637; color: #E3E6F2; font: inherit; font-weight: 600; text-align: center; text-decoration: none; padding: 13px 8px; }
+button[aria-pressed="true"] { background: #4A5480; border-color: #A9B4E6; } .res { border: 1px solid #343950; border-radius: 12px; padding: 4px 14px; margin: 16px 0; }
+.res div { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-top: 1px solid #2A2F42; } .res div:first-child { border-top: 0; } .res b { text-align: right; } .yes { color: #9CC59A; } .no { color: #E0A08F; }

@@ -17,7 +17,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 B = 'http://127.0.0.1:%d/' % srv.server_port; U = B + 'Headache-log/'
 MEDS = json.dumps({"products": [{"pid": "plain", "name": "Plain A", "ing": {"acetaminophen": 500}}, {"pid": "combo", "name": "Relaxer B", "ing": {"methocarbamol": 400, "acetaminophen": 500}},
     {"pid": "cod", "name": "Codeine C", "ing": {"acetaminophen": 300, "codeine": 8, "caffeine": 15}, "confirmed": False}]})
-n_ok = 0; SLOW = ('It went away Didn’t become a headache again', 'Something’s starting', 'Already bad', 'Woke up with it', 'It’s over', 'It went away Never became a headache')
+VER = re.search(r"VERSION = '([\d.]+)'", (HERE / 'sw.js').read_text()).group(1); n_ok = 0; SLOW = ('It went away Didn’t become a headache again', 'Something’s starting', 'Already bad', 'Woke up with it', 'It’s over', 'It went away Never became a headache')
 def ok(c, what):
     global n_ok
     if not c: raise AssertionError(what)
@@ -148,10 +148,10 @@ with sync_playwright() as pw:
         for open_ in ('Plain A', 'Bedtime check Best done around 10 pm', 'Other'):
             tap(y, open_); ok(y.evaluate("()=>{const b=document.querySelector('.sheet-body');return b.scrollWidth<=b.clientWidth&&document.documentElement.scrollWidth<=innerWidth}"), 'sheet too wide: %s at %d' % (open_, w)); y.keyboard.press('Escape'); ok(y.locator('.sheet').count() == 0, 'Escape closes')
     # 11. Offline, updates, and neighbours on the same address.
-    c = br.new_context(viewport={'width': 390, 'height': 760}); a = new(ctx=c, clock=False); a.wait_for_function('()=>navigator.serviceWorker.controller'); keys = a.evaluate('async()=>caches.keys()'); ok(keys == ['headache-log-1.0.0'], keys)
+    c = br.new_context(viewport={'width': 390, 'height': 760}); a = new(ctx=c, clock=False); a.wait_for_function('()=>navigator.serviceWorker.controller'); keys = a.evaluate('async()=>caches.keys()'); ok(keys == ['headache-log-' + VER], keys)
     if (SITE / 'training-tracker').exists():
         a.evaluate("()=>{localStorage.setItem('gro.queue','[1]');localStorage.setItem('trk_v8_w3','{\"x\":1}')}"); g = c.new_page(); g.goto(B + 'groceries/'); g.wait_for_timeout(1200); ok(len(a.evaluate('async()=>caches.keys()')) == 2, 'groceries copy left alone')
-        g.goto(B + 'training-tracker/'); g.wait_for_timeout(1500); gone = a.evaluate('async()=>caches.keys()'); print('after the training tracker opened:', gone); a.reload(); a.wait_for_timeout(1500); ok('headache-log-1.0.0' in a.evaluate('async()=>caches.keys()'), 'offline copy is put back')
+        g.goto(B + 'training-tracker/'); g.wait_for_timeout(1500); gone = a.evaluate('async()=>caches.keys()'); print('after the training tracker opened:', gone); a.reload(); a.wait_for_timeout(1500); ok('headache-log-' + VER in a.evaluate('async()=>caches.keys()'), 'offline copy is put back')
         a.evaluate('async()=>{await Store.erase()}'); ok(a.evaluate("()=>[localStorage.getItem('gro.queue'),localStorage.getItem('trk_v8_w3')]") == ['[1]', '{"x":1}'], 'erasing leaves other apps alone'); ok('trk-webapp-1.0' in a.evaluate('async()=>caches.keys()'), 'tracker copy left alone')
         meds(a) if a.locator('text=Set up your medicines').count() else None
     c.set_offline(True); srv.shutdown(); srv.server_close(); a.reload(); a.wait_for_selector('.main'); tap(a, 'Something’s starting'); a.reload(); a.wait_for_selector('.main'); ok(st(a)['eps'][0]['open'], 'works offline'); br.close()

@@ -454,7 +454,7 @@
   async function exportSheet() {
     if (!Store.loaded) return;
     let f; try { f = await Store.exportFile(); } catch (e) { toast('Couldn’t make the export: ' + e.message); return; }
-    const msg = h('p', { class: 'small muted', role: 'status', text: f.count + ' entries, everything so far. Save it to the Training Log folder in iCloud Drive.' });
+    const msg = h('p', { class: 'small muted', role: 'status', text: f.count + ' entries, everything so far. Save it to the Headache Log folder in iCloud Drive.' });
     const file = new File([f.text], f.name, { type: 'text/plain' });
     const mark = () => { Store.setMeta('lastExport', Date.now()); };
     const go = once(async () => {
